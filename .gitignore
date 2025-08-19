@@ -1,0 +1,39 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Logs
+logs/
+*.log
+*.tsbuildinfo
+
+# Build
+dist/
+build/
+
+# Vite
+.vite/
+
+# Local env
+.env
+.env.local
+.env.*.local
+
+# Playwright
+playwright-report/
+test-results/
+*.trace.zip
+*.webm
+
+# OS
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
+
+# Coverage (if using)
+coverage/

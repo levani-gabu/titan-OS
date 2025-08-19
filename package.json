@@ -1,0 +1,21 @@
+{
+  "name": "titanos-e2e-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright POM with remote-control keyboard navigation",
+  "engines": { "node": ">=18.0.0" },
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "PWDEBUG=1 playwright test",
+    "codegen": "playwright codegen",
+    "report": "playwright show-report",
+    "browsers:install": "playwright install --with-deps"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.46.0",
+    "playwright": "^1.54.2"
+  }
+}
