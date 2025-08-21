@@ -1,19 +1,21 @@
 import { BasePage } from './base.page.js';
-import { longPressOkOn } from '../utils/remote.js';
+import { ok, moveFocusTo, arrow } from '../utils/remote.js';
 
 export class AppsPage extends BasePage {
-  // TODO: Replace with real selector to navigate to "Apps" page from header/tab
   appsTab() {
     return this.byRole('link', /apps/i);
   }
   grid() {
-    return this.page.locator('[data-grid="apps"], [aria-label*="Apps Grid"]');
+    return this.page.locator('//div[@id="menu-item-6"][@aria-selected="true"]');
   }
   appTile(name) {
-    return this.page.getByRole('button', { name }).or(this.page.getByRole('link', { name }));
+    return this.page.locator(`//div[@aria-label="${name}" and @data-focused="focused"]`);
   }
   addToFavMenuItem() {
-    return this.page.getByRole('menuitem', { name: /add to fav|add to favourites|add to favorites/i });
+    return this.page.locator(`//button[@id="app-fav-button" and @data-focused="true"]`);
+  }
+  addToFavMenuItemEnabled() {
+    return this.page.locator(`//button[@id="app-fav-button" and @data-disabled="true"]`);
   }
 
   async open() {
@@ -24,8 +26,12 @@ export class AppsPage extends BasePage {
 
   async addAppToFavourites(name) {
     const tile = this.appTile(name);
-    await this.waitVisible(tile);
-    await longPressOkOn(this.page, tile);
-    await this.addToFavMenuItem().click();
+    await arrow(this.page, 'down', 2);
+    await moveFocusTo(this.page, tile);
+    await ok(this.page);
+    await this.waitVisible(this.addToFavMenuItem());
+    await ok(this.page); // Click "Add to Favourites" action
+    await this.waitVisible(this.addToFavMenuItemEnabled());
+    await this.page.waitForTimeout(1500);
   }
 }

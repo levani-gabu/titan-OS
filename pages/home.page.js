@@ -1,8 +1,7 @@
 import { BasePage } from './base.page.js';
-import { arrow, ok, longPressOkOn } from '../utils/remote.js';
+import { arrow, ok, longPressOkOn, moveFocusTo } from '../utils/remote.js';
 
 export class HomePage extends BasePage {
-  // TODO: Replace with concrete selectors or data-testid values
   favouriteRow() {
     return this.page.locator('[data-section="favourites"], [aria-label*="Favourites"], [aria-label*="Favorite"]');
   }
@@ -10,8 +9,11 @@ export class HomePage extends BasePage {
     return this.favouriteRow().locator('[role="button"], [tabindex]');
   }
   tileByName(name) {
-    return this.page.getByRole('button', { name }).or(this.page.getByRole('link', { name }));
+    return this.page.locator(`//div[@aria-label="${name}"]`);
   }
+  tileByNameSelected(name) {
+    return this.page.locator(`//div[@aria-label="${name}" and @data-focused="focused"]`);
+  }  
   deleteOption() {
     return this.page.getByRole('menuitem', { name: /delete/i });
   }
@@ -28,18 +30,20 @@ export class HomePage extends BasePage {
   }
 
   async deleteFavouriteByName(name) {
+    const tileSelected = this.tileByNameSelected(name);
     const tile = this.tileByName(name);
     await this.waitVisible(tile);
-    await longPressOkOn(this.page, tile);      // open context
-    await this.deleteOption().click();         // choose Delete
-    await this.confirmDelete().click();        // confirm
-    await this.page.waitForTimeout(300);
+    await moveFocusTo(this.page, tileSelected);
+    await longPressOkOn(this.page);      // open context
+    await arrow(this.page, 'Down', 1);       // choose Delete
+    await ok(this.page);        // confirm
+    await this.page.waitForTimeout(1500);
   }
 
   async assertFavouriteNotDeletable(name) {
     const tile = this.tileByName(name);
     await this.waitVisible(tile);
-    await longPressOkOn(this.page, tile);
+    await longPressOkOn(this.page);
     // If delete option is not present, the context menu will lack "Delete"
     const hasDelete = await this.deleteOption().isVisible().catch(() => false);
     if (hasDelete) throw new Error(`"${name}" should not be deletable, but delete option is visible`);
@@ -47,21 +51,7 @@ export class HomePage extends BasePage {
     await this.page.keyboard.press('Escape').catch(() => {});
   }
 
-  async addFavouriteFromContext(name) {
-    const tile = this.tileByName(name);
-    await this.waitVisible(tile);
-    await longPressOkOn(this.page, tile);
-    const add = this.page.getByRole('menuitem', { name: /add to fav|add to favourites|add to favorites/i });
-    await add.click();
-  }
-
   async isFavouritePresent(name) {
     return await this.tileByName(name).isVisible().catch(() => false);
-  }
-
-  async focusFavouritesRow() {
-    await this.waitVisible(this.favouriteRow());
-    // Heuristic: from top-left, move focus down/up to reach favourites
-    await arrow(this.page, 'Down', 1);
   }
 }

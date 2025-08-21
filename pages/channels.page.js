@@ -5,14 +5,14 @@ export class ChannelsPage extends BasePage {
     return this.byRole('link', /channels|live tv|tv guide/i);
   }
   pageRoot() {
-    return this.page.locator('[data-page="channels"], [aria-label*="Channels"]');
+    return this.page.locator('//*[@data-testid="player-overlay"]');
   }
   channelGrid() {
-    return this.page.locator('[data-grid="channels"], [role="grid"], [aria-label*="Channel List"]');
+    return this.page.locator('[data-grid="channels"], [role="list"], [aria-label*="Channel List"]');
   }
 
   async open() {
     await this.goto('/channels'); // adjust if different
-    await this.waitVisible(this.pageRoot().or(this.channelGrid()));
+    await this.waitVisible(this.pageRoot().or(this.channelGrid()).first());
   }
 }

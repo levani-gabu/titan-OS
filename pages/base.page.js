@@ -9,6 +9,9 @@ export class BasePage {
   async waitVisible(locator) {
     await locator.waitFor({ state: 'visible' });
   }
+  async waitHidden(locator) {
+    await locator.waitFor({ state: 'hidden' });
+  }
   async byRole(role, name) {
     return this.page.getByRole(role, { name, exact: false });
   }
